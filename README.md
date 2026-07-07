@@ -60,10 +60,23 @@ Open `docs/_build/html/index.html` to view the result.
 
 ## Versioning
 
-`latest` tracks the development line: MITK `develop` plus the dev wheel pinned
-in [`requirements.txt`](requirements.txt). When a newer dev wheel is published,
-bump the `mitk-python==` pin. To document a release instead, set `MITK_DOCS_REF`
-to the matching tag (e.g. `v2026.06`) and pin the released wheel.
+`latest` tracks the development line: MITK `develop` built against the newest
+`mitk-python` wheel on PyPI, pinned in [`requirements.txt`](requirements.txt).
+That is usually a dev wheel, but right after a release — before the next dev
+wheel is published — it is the release wheel itself, because a dev wheel sorts
+*before* its final release (`2026.6.dev2` < `2026.6`) and keeping the stale dev
+pin would leave `latest` behind the release. Bump the pin whenever a newer
+wheel appears.
+
+A release gets its own version (e.g. `2026.06`, served at `/en/2026.06/` and
+linked from the matching MITK release) built from a **git tag of the same
+name**. On that tag, `requirements.txt` pins the released wheel and
+`.readthedocs.yaml` defaults the MITK docs ref to the matching `vYYYY.MM` tag,
+so the version stays fixed regardless of what `main` does. The `MITK_DOCS_REF`
+environment variable is deliberately *not* used for this, since it is
+project-wide and would redirect `latest` too. Read the Docs auto-detects the
+tag as an inactive version; activate it in the project's Versions tab to build
+it.
 
 ## Contributing
 
