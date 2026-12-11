@@ -3,6 +3,10 @@
 # The documentation source is not stored in this repository; it lives in MITK
 # under Wrapping/Python/docs. post_checkout fetches it so the published site
 # stays a single source of truth with the bindings.
+#
+# This is the 2026.12 release build: it pins the released mitk-python wheel
+# (requirements.txt) and fetches the docs from MITK's v2026.12 tag. The main
+# branch's "latest" version tracks develop instead.
 version: 2
 
 build:
@@ -12,14 +16,13 @@ build:
   jobs:
     post_checkout:
       - 'rm -rf docs .mitk-src'
-      - 'git clone --depth 1 --no-tags --filter=blob:none --sparse --branch "${MITK_DOCS_REF:-develop}" https://github.com/MITK/MITK.git .mitk-src'
+      - 'git clone --depth 1 --no-tags --filter=blob:none --sparse --branch "${MITK_DOCS_REF:-v2026.12}" https://github.com/MITK/MITK.git .mitk-src'
       - 'git -C .mitk-src sparse-checkout set Wrapping/Python/docs'
       - 'cp -r .mitk-src/Wrapping/Python/docs docs'
       - 'rm -rf .mitk-src'
 
-# fail_on_warning is intentionally unset: while latest tracks the dev line,
-# develop may list API that the last published dev wheel lacks, which autodoc
-# reports as a warning rather than an error.
+# fail_on_warning is intentionally unset, matching the main-branch build: a
+# stray autodoc warning should not fail an otherwise good release build.
 sphinx:
   configuration: docs/conf.py
 
